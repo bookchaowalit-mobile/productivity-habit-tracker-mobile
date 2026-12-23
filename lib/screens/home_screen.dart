@@ -3,6 +3,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import '../models/habit.dart';
 import '../services/storage_service.dart';
+import 'about_screen.dart';
 import 'add_habit_screen.dart';
 import 'stats_screen.dart';
 
@@ -93,9 +94,28 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     if (_saving || _loading || _loadError != null) return;
     setState(() => _saving = true);
     try {
-      final habit = await Navigator.push<Habit>(
+      final edit = await Navigator.push<HabitEdit>(
           context, MaterialPageRoute(builder: (_) => const AddHabitScreen()));
-      if (habit != null && mounted) await _save([..._habits, habit]);
+      if (edit is HabitSaved && mounted) await _save([..._habits, edit.habit]);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _edit(Habit habit) async {
+    if (_saving || _loading || _loadError != null) return;
+    setState(() => _saving = true);
+    try {
+      final edit = await Navigator.push<HabitEdit>(context,
+          MaterialPageRoute(builder: (_) => AddHabitScreen(habit: habit)));
+      if (edit == null || !mounted) return;
+      await _save([
+        for (final entry in _habits)
+          if (entry.id != habit.id)
+            entry
+          else if (edit is HabitSaved)
+            edit.habit,
+      ]);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -129,7 +149,17 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     final completed =
         scheduled.where((habit) => habit.isCompletedOn(today)).length;
     return Scaffold(
-      appBar: AppBar(title: Text(['Today', 'All habits', 'Habit stats'][_tab])),
+      appBar: AppBar(
+        title: Text(['Today', 'All habits', 'Habit stats'][_tab]),
+        actions: [
+          IconButton(
+            tooltip: 'About and privacy',
+            icon: const Icon(Icons.info_outline),
+            onPressed: () => Navigator.push<void>(context,
+                MaterialPageRoute(builder: (_) => AboutScreen())),
+          ),
+        ],
+      ),
       body: _loading
           ? const Center(child: CircularProgressIndicator())
           : _loadError != null
@@ -200,6 +230,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                     if (habit.schedule.contains(day)) weekdayLabels[day - 1],
                 ].join(', ')),
                 trailing: Text('${habit.completions.length} check-offs'),
+                onTap: _saving ? null : () => _edit(habit),
               ))),
         ],
       );
