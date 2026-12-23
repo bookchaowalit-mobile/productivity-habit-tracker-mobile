@@ -155,8 +155,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
           IconButton(
             tooltip: 'About and privacy',
             icon: const Icon(Icons.info_outline),
-            onPressed: () => Navigator.push<void>(context,
-                MaterialPageRoute(builder: (_) => AboutScreen())),
+            onPressed: () => Navigator.push<void>(
+                context, MaterialPageRoute(builder: (_) => AboutScreen())),
           ),
         ],
       ),

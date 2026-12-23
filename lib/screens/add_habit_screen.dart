@@ -86,7 +86,8 @@ class _AddHabitScreenState extends State<AddHabitScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(widget.habit == null ? 'Add habit' : 'Edit habit')),
+        appBar: AppBar(
+            title: Text(widget.habit == null ? 'Add habit' : 'Edit habit')),
         body: Form(
           key: _formKey,
           child: ListView(
