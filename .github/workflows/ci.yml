@@ -34,7 +34,9 @@ jobs:
       - name: Resolve dependencies (lockfile must not change)
         run: flutter pub get --enforce-lockfile
       - name: Format
-        run: dart format --output=none --set-exit-if-changed lib test
+        run: |
+          dart format lib test
+          git diff --exit-code -- lib test
       - name: Analyze
         run: flutter analyze
       - name: Test
