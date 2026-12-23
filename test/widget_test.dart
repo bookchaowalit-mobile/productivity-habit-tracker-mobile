@@ -206,4 +206,63 @@ void main() {
             .getString('habit_tracker_habits'),
         '{broken');
   });
+
+  testWidgets('editing a habit keeps its check-offs', (tester) async {
+    await StorageService.saveHabits([
+      Habit(
+          id: 'read',
+          name: 'Read',
+          schedule: {1, 2, 3, 4, 5, 6, 7},
+          completions: {'2026-10-15'}),
+    ]);
+    await tester.pumpWidget(const HabitTrackerApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All habits'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Read'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), 'Read a book');
+    await tester.tap(find.widgetWithText(FilterChip, 'Sun'));
+    await tester.tap(find.text('Save habit'));
+    await tester.pumpAndSettle();
+    final saved = (await StorageService.getHabits()).single;
+    expect(saved.id, 'read');
+    expect(saved.name, 'Read a book');
+    expect(saved.schedule, {1, 2, 3, 4, 5, 6});
+    expect(saved.completions, {'2026-10-15'});
+  });
+
+  testWidgets('deleting a habit asks first', (tester) async {
+    await StorageService.saveHabits([
+      Habit(id: 'read', name: 'Read', schedule: {1, 2, 3, 4, 5, 6, 7}),
+      Habit(id: 'walk', name: 'Walk', schedule: {1, 2, 3, 4, 5, 6, 7}),
+    ]);
+    await tester.pumpWidget(const HabitTrackerApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('All habits'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Read'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete habit'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(await StorageService.getHabits(), hasLength(2));
+    await tester.tap(find.text('Delete habit'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Delete'));
+    await tester.pumpAndSettle();
+    expect((await StorageService.getHabits()).single.id, 'walk');
+    expect(find.text('Read'), findsNothing);
+  });
+
+  testWidgets('the About screen shows the privacy policy address',
+      (tester) async {
+    await tester.pumpWidget(const HabitTrackerApp());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('About and privacy'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('PRIVACY.md'), findsOneWidget);
+    expect(find.textContaining('Sentry'), findsNothing);
+  });
 }
