@@ -21,7 +21,7 @@ support to reset the upload key; do not reuse it for another app.
 
 ## Gradle
 
-**Not wired yet:** `android/app/build.gradle.kts` still signs `release` with the debug key (Flutter template). Before using this key, change it to read `android/key.properties` and fail closed without it, as `productivity-goal-tracker-mobile` does. Until then no release build uses the upload key.
+`android/app/build.gradle.kts` signs `release` with `android/key.properties` and stops the build without it. CI passes `allowUnsignedRelease` to get an unsigned bundle that cannot be uploaded.
 
 ## Build a signed bundle locally
 
